@@ -1865,7 +1865,7 @@ export default {
   manifest: {
     id: "notible.graph",
     name: "Notible Graph",
-    version: "0.11.7",
+    version: "0.11.8",
     apiVersion: "1.8",
     description: "ALPHA — a map of your workspace: every note, task and project is a dot, and lines show what links to what. Good for spotting notes that nothing points to and links between projects.",
     author: "Notible",
@@ -1885,7 +1885,7 @@ export default {
     // is changing a URL.
     this._disposables.push(context.views.register({
       id: "surface",
-      title: t("Graph"),
+      title: tr("Graph"),
       // A whole workspace tool, not a settings screen — opts into a nav card.
       nav: true,
       navIcon: "network",
@@ -1901,7 +1901,7 @@ export default {
     // one click away and having both just doubled the entry point.
     this._disposables.push(context.commands.register({
       id: "open",
-      name: t("Graph: map the workspace"),
+      name: tr("Graph: map the workspace"),
       description: t("Notes as dots, links as lines. Alpha. Opens the Graph pane, the same one the nav entry does."),
       execute: () => showGraph(context),
     }));
