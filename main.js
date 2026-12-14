@@ -49,6 +49,26 @@
 // onload() hands t over to Core's translator, which also follows a language
 // change. tr() only marks a module-level label that is passed to t() later.
 let t = (key, values) => (values ? key.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole)) : key);
+
+function typeLabel(type, full = false) {
+  switch (type) {
+    case "note": return t("Note");
+    case "folder": return t("Folder");
+    case "space": return t("Workspace");
+    case "project": return t("Project");
+    case "task": return t("Task");
+    case "issue": return t("Issue");
+    case "whiteboard": return t("Whiteboard");
+    case "milestone": return t("Milestone");
+    case "cycle": return t("Cycle");
+    case "release": return t("Release");
+    default: {
+      if (full) return type;
+      const name = type.slice(type.lastIndexOf(".") + 1);
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+  }
+}
 const tr = (key) => key;
 
 // I18N (Hive #55): text for a count. An `extra` key ("...#few") exists only in
@@ -958,10 +978,10 @@ function drawGraph(graph, { container, openObject }) {
     const rootTitle = root ? byId.get(root)?.title ?? null : null;
     const hover = document.createElementNS(SVG_NS, "title");
     hover.textContent = node.free
-      ? t("{title} — {type}, not filed under anything", { title: node.title, type: node.type })
+      ? t("{title} — {type}, not filed under anything", { title: node.title, type: typeLabel(node.type, true) })
       : rootTitle
-        ? `${node.title} — ${node.type}, in ${rootTitle}`
-        : `${node.title} — ${node.type}`;
+        ? t("{title} — {type}, in {container}", { title: node.title, type: typeLabel(node.type, true), container: rootTitle })
+        : `${node.title} — ${typeLabel(node.type, true)}`;
     group.append(hover);
 
     const open = () => {
@@ -1573,20 +1593,18 @@ function mountSurface(context, { container, openObject }, { variant }) {
     // lower_snake_case; a raw `chapter` chip read as a typo next to `Note`
     // and `Project` everywhere else in the app — same fix as Core's
     // typeLabel()), full raw name on hover.
-    const shortType = (type) => (type.includes(".") ? type.slice(type.lastIndexOf(".") + 1) : type);
-    const capitalize = (label) => label.charAt(0).toUpperCase() + label.slice(1);
     const TYPE_LEGEND_CAP = 14;
     for (const entry of canvas.types.slice(0, TYPE_LEGEND_CAP)) {
-      const chip = element("button", { type: "button", className: "ngraph-key ngraph-key--type" }, [text("span", capitalize(shortType(entry.type)))]);
+      const chip = element("button", { type: "button", className: "ngraph-key ngraph-key--type" }, [text("span", typeLabel(entry.type))]);
       chip.style.setProperty("--type-hue", String(entry.hue));
-      chip.title = t("{type} — click to hide", { type: entry.type });
+      chip.title = t("{type} — click to hide", { type: typeLabel(entry.type, true) });
       chip.dataset.off = "no";
       chip.setAttribute("aria-pressed", "false");
       chip.addEventListener("click", () => {
         const off = chip.dataset.off !== "yes";
         chip.dataset.off = off ? "yes" : "no";
         chip.setAttribute("aria-pressed", off ? "true" : "false");
-        chip.title = off ? t("{type} — click to show", { type: entry.type }) : t("{type} — click to hide", { type: entry.type });
+        chip.title = off ? t("{type} — click to show", { type: typeLabel(entry.type, true) }) : t("{type} — click to hide", { type: typeLabel(entry.type, true) });
         if (off) canvas.hiddenTypes.add(entry.type);
         else canvas.hiddenTypes.delete(entry.type);
         canvas.applyTypeFilter();
@@ -1596,7 +1614,7 @@ function mountSurface(context, { container, openObject }, { variant }) {
     if (canvas.types.length > TYPE_LEGEND_CAP) {
       const rest = canvas.types.slice(TYPE_LEGEND_CAP);
       const more = text("span", `+${rest.length} more`, "ngraph-note ngraph-key--more");
-      more.title = rest.map((entry) => capitalize(shortType(entry.type))).join(", ");
+      more.title = rest.map((entry) => typeLabel(entry.type)).join(", ");
       legend.append(more);
     }
     shell.append(legend);
@@ -1865,7 +1883,7 @@ export default {
   manifest: {
     id: "notible.graph",
     name: "Notible Graph",
-    version: "0.11.8",
+    version: "0.11.9",
     apiVersion: "1.8",
     description: "ALPHA — a map of your workspace: every note, task and project is a dot, and lines show what links to what. Good for spotting notes that nothing points to and links between projects.",
     author: "Notible",

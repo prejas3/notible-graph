@@ -1,5 +1,17 @@
 {
   "strings": {
+    "Note": "Notatka",
+    "Folder": "Folder",
+    "Workspace": "Przestrzeń robocza",
+    "Project": "Projekt",
+    "Task": "Zadanie",
+    "Issue": "Zgłoszenie",
+    "Whiteboard": "Tablica",
+    "Milestone": "Kamień milowy",
+    "Cycle": "Cykl",
+    "Release": "Wydanie",
+    "{title} — {type}, in {container}": "{title} — {type}, w: {container}",
+    "ALPHA — a map of your workspace: every note, task and project is a dot, and lines show what links to what. Good for spotting notes that nothing points to and links between projects.": "Wersja alfa. Na mapie przestrzeni roboczej każda kropka oznacza notatkę, zadanie lub projekt. Linie pokazują powiązania. Łatwo zauważysz notatki bez odnośników i połączenia między projektami.",
     "Untitled": "Bez tytułu",
     "shared tags: {value}": "wspólne tagi: {value}",
     "shared words: {value}": "wspólne słowa: {value}",

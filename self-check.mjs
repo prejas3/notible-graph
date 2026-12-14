@@ -423,7 +423,8 @@ assert.ok(/\.ngraph-dot \{[^}]*fill: hsl\(var\(--type-hue\)/.test(source), "the 
 assert.ok(!source.includes("ngraph-card-accent"), "the old stripe element is gone");
 // Colour is never the only carrier: the type is named in the accessible hover
 // title, and a free dot is a hollow ring regardless of hue.
-assert.ok(/hover\.textContent[\s\S]{0,300}\$\{node\.type\}/.test(source), "the type is spelled out in the hover title");
+const hoverSource = source.slice(source.indexOf("hover.textContent = node.free"), source.indexOf("group.append(hover)"));
+assert.equal(hoverSource.split("typeLabel(node.type, true)").length - 1, 3, "all three hover titles include the localized type or full plugin type");
 assert.ok(/\.ngraph-node\[data-free="yes"\] \.ngraph-dot \{[^}]*fill: none/.test(source), "a free dot reads as unfiled without relying on the hue");
 
 // --- graph exclusion (props.$.graphExclude)
